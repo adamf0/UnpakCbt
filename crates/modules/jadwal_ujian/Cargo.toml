@@ -1,0 +1,22 @@
+[package]
+name = "unpak_cbt_jadwal_ujian"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+unpak_cbt_bank_soal_public_api.workspace = true
+unpak_cbt_common.workspace = true
+unpak_cbt_jadwal_ujian_public_api.workspace = true
+utoipa.workspace = true
+uuid.workspace = true

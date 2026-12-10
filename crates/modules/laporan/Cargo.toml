@@ -1,0 +1,16 @@
+[package]
+name = "unpak_cbt_laporan"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+unpak_cbt_common.workspace = true
+utoipa.workspace = true

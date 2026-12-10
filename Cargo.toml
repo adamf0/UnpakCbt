@@ -1,0 +1,73 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/common",
+    "crates/bank_soal_public_api",
+    "crates/template_pertanyaan_public_api",
+    "crates/template_jawaban_public_api",
+    "crates/jadwal_ujian_public_api",
+    "crates/modules/account",
+    "crates/modules/bank_soal",
+    "crates/modules/template_pertanyaan",
+    "crates/modules/template_jawaban",
+    "crates/modules/jadwal_ujian",
+    "crates/modules/ujian",
+    "crates/modules/laporan",
+    "crates/api",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[workspace.dependencies]
+argon2 = "0.5"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws", "multipart"] }
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+dotenvy = "0.15"
+futures-util = "0.3"
+http = "1"
+jsonwebtoken = "9"
+rand = "0.8"
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "mysql", "chrono", "uuid"] }
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "compression-gzip", "fs", "trace", "catch-panic", "limit"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+utoipa = { version = "5", features = ["axum_extras", "uuid", "chrono"] }
+utoipa-swagger-ui = { version = "9", features = ["axum"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Internal workspace crates
+unpak_cbt_common = { path = "crates/common" }
+unpak_cbt_bank_soal_public_api = { path = "crates/bank_soal_public_api" }
+unpak_cbt_template_pertanyaan_public_api = { path = "crates/template_pertanyaan_public_api" }
+unpak_cbt_template_jawaban_public_api = { path = "crates/template_jawaban_public_api" }
+unpak_cbt_jadwal_ujian_public_api = { path = "crates/jadwal_ujian_public_api" }
+unpak_cbt_account = { path = "crates/modules/account" }
+unpak_cbt_bank_soal = { path = "crates/modules/bank_soal" }
+unpak_cbt_template_pertanyaan = { path = "crates/modules/template_pertanyaan" }
+unpak_cbt_template_jawaban = { path = "crates/modules/template_jawaban" }
+unpak_cbt_jadwal_ujian = { path = "crates/modules/jadwal_ujian" }
+unpak_cbt_ujian = { path = "crates/modules/ujian" }
+unpak_cbt_laporan = { path = "crates/modules/laporan" }

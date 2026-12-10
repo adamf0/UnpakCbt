@@ -1,0 +1,20 @@
+[package]
+name = "unpak_cbt_account"
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+argon2.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+unpak_cbt_common.workspace = true
+utoipa.workspace = true
+uuid.workspace = true

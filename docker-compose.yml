@@ -1,87 +1,59 @@
-version: '3.8'
-
 services:
   cbt:
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
-    container_name: cbt
-    image: adamilkom00/cbt:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cbt-rust
     restart: unless-stopped
     security_opt:
       - "no-new-privileges:true"
-      - apparmor=docker-default
-    environment: .
-      - ConnectionStrings__Database=server=remote-db;port=3306;user=seb;password=s3bunp4k;database=unpak_seb;Connection Timeout=180;DefaultCommandTimeout=180;
+    environment:
+      - PORT=8080
       - Mode=prod
-      - Issuer=seb.unpak.ac.id
-      - Audience=seb.unpak.ac.id
-      - Sub=seb.unpak.ac.id
-      - Key_Signed=UnpakCBTSecureKey1234567890!@$%#*&^
-      - UrlReact=https://seb.unpak.ac.id
-      - EnableTrial=1
-      - IdBankSoalTrial=1 #id bank soal trial (int) 
-      # - SEQ_SERVER_URL=http://host.docker.internal:5341
+      - APP_TIMEZONE=Asia/Jakarta
+      - ConnectionStrings__Database=${ConnectionStrings__Database:-server=remote-db;port=3306;user=seb;password=s3bunp4k;database=unpak_seb;}
+      - DB_MAX_CONNECTIONS=${DB_MAX_CONNECTIONS:-50}
+      - DB_MIN_CONNECTIONS=${DB_MIN_CONNECTIONS:-5}
+      - DB_ACQUIRE_TIMEOUT_SECS=${DB_ACQUIRE_TIMEOUT_SECS:-15}
+      - Redis__ConnectionString=${Redis__ConnectionString:-counter:6379}
+      - Issuer=${Issuer:-seb.unpak.ac.id}
+      - Audience=${Audience:-seb.unpak.ac.id}
+      - Sub=${Sub:-seb.unpak.ac.id}
+      - Key_Signed=${Key_Signed:-UnpakCBTSecureKey1234567890!@$%#*&^}
+      - UrlReact=${UrlReact:-https://seb.unpak.ac.id}
+      - EnableTrial=${EnableTrial:1}
+      - IdBankSoalTrial=${IdBankSoalTrial:1}
+      - ENABLE_UJIAN_MUTATION=${ENABLE_UJIAN_MUTATION:-false}
     ports:
       - "5000:8080"
-      - "5001:8081"
     depends_on:
-      - seq
       - counter
-      # - minio
-    volumes: 
+    volumes:
       - ./wwwroot:/app/wwwroot
     networks:
-      - minio-sample
-    extra_hosts:
-      - "remote-db:172.16.20.135"
+      - unpak-cbt-net
 
-  # seq:
-  #   image: datalust/seq:latest
-  #   container_name: seq
-  #   environment:
-  #     - ACCEPT_EULA=Y
-  #   restart: always # Restart jika mati
-  #   ports:
-  #     - "5341:5341"
-  #     - "8081:80"
-  #   networks:
-  #     - minio-sample
-
-  # counter:
-  #   container_name: counter
-  #   image: redis:latest
-  #   restart: always # Restart jika mati
-  #   command:
-  #     - 'redis-server'
-  #     - '--save 60 10000'
-  #     - '--appendonly yes'
-  #   ports:
-  #     - "6379:6379"
-  #   volumes:
-  #     - ./docker/redis/data:/var/lib/redis
-  #   networks:
-  #     - minio-sample
-
-  # minio:
-  #   container_name: minio
-  #   image: minio/minio:latest
-  #   restart: always # Restart jika mati
-  #   command: server --console-address ":9001" /data/
-  #   ports:
-  #     - "9001:9001"
-  #     - "9000:9000"
-  #   environment:
-  #     - MINIO_ROOT_USER=dev_user
-  #     - MINIO_ROOT_PASSWORD=dev_password
-  #   networks:
-  #     - minio-sample
-  #   volumes:
-  #     - minio-storage:/data
+  counter:
+    container_name: counter
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - "redis-server"
+      - "--save"
+      - "60"
+      - "10000"
+      - "--appendonly"
+      - "yes"
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - unpak-cbt-net
 
 volumes:
-  minio-storage:
+  redis-data:
 
 networks:
-  minio-sample:
+  unpak-cbt-net:
     driver: bridge
