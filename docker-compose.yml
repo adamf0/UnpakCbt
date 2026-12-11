@@ -25,10 +25,10 @@ services:
     ports:
       - "5000:8080"
       - "5001:8081"
-    depends_on:
-      - seq
-      - counter
-      # - minio
+    #depends_on:
+    #  - seq
+    #  - counter
+    #  - minio
     volumes: 
       - ./wwwroot:/app/wwwroot
     networks:
