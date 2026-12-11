@@ -2,11 +2,11 @@ version: '3.8'
 
 services:
   cbt:
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: cbt
-    image: adamilkom00/cbt:latest
+    image: cbt:0.3.8
     restart: unless-stopped
     security_opt:
       - "no-new-privileges:true"
