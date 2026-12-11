@@ -1,5 +1,5 @@
 services:
-  cbt:
+  cbt_rust:
     build:
       context: .
       dockerfile: Dockerfile
@@ -15,7 +15,7 @@ services:
       - DB_MAX_CONNECTIONS=${DB_MAX_CONNECTIONS:-50}
       - DB_MIN_CONNECTIONS=${DB_MIN_CONNECTIONS:-5}
       - DB_ACQUIRE_TIMEOUT_SECS=${DB_ACQUIRE_TIMEOUT_SECS:-15}
-      - Redis__ConnectionString=${Redis__ConnectionString:-counter:6379}
+      - Redis__ConnectionString=${Redis__ConnectionString:-counter_rust:7379}
       - Issuer=${Issuer:-seb.unpak.ac.id}
       - Audience=${Audience:-seb.unpak.ac.id}
       - Sub=${Sub:-seb.unpak.ac.id}
@@ -25,7 +25,7 @@ services:
       - IdBankSoalTrial=${IdBankSoalTrial:1}
       - ENABLE_UJIAN_MUTATION=${ENABLE_UJIAN_MUTATION:-false}
     ports:
-      - "5000:8080"
+      - "6000:8080"
     extra_hosts:
       - "remote-db:172.16.20.135"
     depends_on:
@@ -35,9 +35,9 @@ services:
     networks:
       - unpak-cbt-net
 
-  counter:
+  counter_rust:
     container_name: counter
-    image: redis:7-alpine
+    image: redis:latest
     restart: unless-stopped
     command:
       - "redis-server"
@@ -47,7 +47,7 @@ services:
       - "--appendonly"
       - "yes"
     ports:
-      - "6379:6379"
+      - "7379:6379"
     volumes:
       - redis-data:/data
     networks:
