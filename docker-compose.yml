@@ -37,7 +37,7 @@ services:
       - unpak-cbt-net
 
   counter_rust:
-    container_name: counter
+    container_name: counter_rust
     image: redis:latest
     restart: unless-stopped
     command:
