@@ -1,5 +1,5 @@
 use redis::AsyncCommands;
-use redis::aio::ConnectionManager;
+use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 use std::time::Duration;
 
 /// Shared Redis counter repository backing `counter_<jadwal_ujian_uuid>` keys
@@ -12,19 +12,36 @@ pub struct RedisCounterStore {
 
 impl RedisCounterStore {
     pub async fn connect(redis_url: &str) -> Self {
+        let cfg = ConnectionManagerConfig::new()
+            .set_connection_timeout(Duration::from_secs(3))
+            .set_response_timeout(Duration::from_secs(3))
+            .set_number_of_retries(2);
+
         match redis::Client::open(redis_url) {
-            Ok(client) => match ConnectionManager::new(client).await {
-                Ok(manager) => {
+            Ok(client) => match tokio::time::timeout(
+                Duration::from_secs(5),
+                ConnectionManager::new_with_config(client, cfg),
+            )
+            .await
+            {
+                Ok(Ok(manager)) => {
                     tracing::info!(url = redis_url, "Connected to Redis counter store");
                     Self {
                         manager: Some(manager),
                     }
                 }
-                Err(err) => {
+                Ok(Err(err)) => {
                     tracing::warn!(
                         url = redis_url,
                         error = %err,
                         "Redis unavailable at startup; counter operations will degrade gracefully"
+                    );
+                    Self { manager: None }
+                }
+                Err(_) => {
+                    tracing::warn!(
+                        url = redis_url,
+                        "Timed out connecting to Redis at startup (5s); counter operations will degrade gracefully"
                     );
                     Self { manager: None }
                 }

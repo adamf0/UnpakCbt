@@ -30,15 +30,25 @@ pub async fn create_mysql_pool_with_limits(
                 "Failed to connect to MySQL/MariaDB at {host}:{port} (database: {database}): {e}"
             )
         })?;
-    let _ = probe.close().await;
+    let _ = tokio::time::timeout(Duration::from_secs(3), probe.close()).await;
 
-    MySqlPoolOptions::new()
-        .max_connections(max_connections)
-        .min_connections(min_connections)
-        .acquire_timeout(Duration::from_secs(acquire_timeout_secs))
-        .idle_timeout(Duration::from_secs(300))
-        .test_before_acquire(false)
-        .connect_with(opts)
-        .await
-        .map_err(|e| format!("Failed to create MySQL/MariaDB pool ({host}:{port}): {e}"))
+    let pool_timeout = Duration::from_secs(acquire_timeout_secs.saturating_add(5));
+    tokio::time::timeout(
+        pool_timeout,
+        MySqlPoolOptions::new()
+            .max_connections(max_connections)
+            .min_connections(min_connections)
+            .acquire_timeout(Duration::from_secs(acquire_timeout_secs))
+            .idle_timeout(Duration::from_secs(300))
+            .test_before_acquire(false)
+            .connect_with(opts),
+    )
+    .await
+    .map_err(|_| {
+        format!(
+            "Timed out initializing MySQL/MariaDB pool ({host}:{port}) after {}s",
+            pool_timeout.as_secs()
+        )
+    })?
+    .map_err(|e| format!("Failed to create MySQL/MariaDB pool ({host}:{port}): {e}"))
 }

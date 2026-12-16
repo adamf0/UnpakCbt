@@ -12,7 +12,8 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates tzdata \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --shell /usr/sbin/nologin app
+    && groupadd --gid 1000 app \
+    && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin app
 
 WORKDIR /app
 COPY --from=builder /app/target/release/unpak_cbt_api /app/unpak_cbt_api
@@ -23,5 +24,6 @@ USER app
 EXPOSE 8080
 ENV PORT=8080
 ENV APP_TIMEZONE=Asia/Jakarta
+ENV UPLOADS_ROOT=/app/wwwroot/uploads
 
 ENTRYPOINT ["/app/unpak_cbt_api"]

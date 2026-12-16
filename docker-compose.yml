@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: adamilkom00/cbt:2.0.2
+    image: adamilkom00/cbt:2.0.8
     container_name: cbt-rust
     restart: unless-stopped
     security_opt:
@@ -16,7 +16,8 @@ services:
       - DB_MAX_CONNECTIONS=${DB_MAX_CONNECTIONS:-50}
       - DB_MIN_CONNECTIONS=${DB_MIN_CONNECTIONS:-5}
       - DB_ACQUIRE_TIMEOUT_SECS=${DB_ACQUIRE_TIMEOUT_SECS:-15}
-      - Redis__ConnectionString=${Redis__ConnectionString:-counter_rust:7379}
+      - Redis__ConnectionString=${Redis__ConnectionString:-counter_rust:6379}
+      - UPLOADS_ROOT=/app/wwwroot/uploads
       - Issuer=${Issuer:-seb.unpak.ac.id}
       - Audience=${Audience:-seb.unpak.ac.id}
       - Sub=${Sub:-seb.unpak.ac.id}

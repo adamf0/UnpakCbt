@@ -55,6 +55,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     )
     .await
     .map_err(std::io::Error::other)?;
+    tracing::info!("Connected to MySQL/MariaDB pool");
 
     let counter_store = RedisCounterStore::connect(&config.redis_url).await;
     let signalr_hub = SignalRHub::new();
