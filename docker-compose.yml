@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: adamilkom00/cbt:2.0.2
     container_name: cbt-rust
     restart: unless-stopped
     security_opt:
