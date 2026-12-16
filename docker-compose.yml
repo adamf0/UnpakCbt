@@ -19,11 +19,11 @@ services:
       - Redis__ConnectionString=${Redis__ConnectionString:-counter_rust:7379}
       - Issuer=${Issuer:-seb.unpak.ac.id}
       - Audience=${Audience:-seb.unpak.ac.id}
-      - Sub=${Sub:-seb.unpak.ac.id}
+      - Sub=${Sub:-seb.unpak.ac.ids}
       - Key_Signed=${Key_Signed:-UnpakCBTSecureKey1234567890!@$%#*&^}
       - UrlReact=${UrlReact:-https://seb.unpak.ac.id}
-      - EnableTrial=${EnableTrial:1}
-      - IdBankSoalTrial=${IdBankSoalTrial:1}
+      - EnableTrial=${EnableTrial:-1}
+      - IdBankSoalTrial=${IdBankSoalTrial:-1}
       - ENABLE_UJIAN_MUTATION=${ENABLE_UJIAN_MUTATION:-false}
     ports:
       - "6000:8080"
